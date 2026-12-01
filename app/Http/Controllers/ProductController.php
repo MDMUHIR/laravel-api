@@ -2,16 +2,12 @@
 
 namespace App\Http\Controllers;
 
-<<<<<<< HEAD
 use App\Models\OrderProduct;
-=======
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\VariantImage;
 use App\Models\VariantAttribute;
-<<<<<<< HEAD
 use App\Support\CatalogCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -66,16 +62,6 @@ class ProductController extends Controller
         $products = CatalogCache::remember('products:all', 300, fn () => Product::active()
             ->with('category', 'images', 'variants.images', 'variants.attributes')
             ->latest('id')->get()->toArray());
-=======
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-
-class ProductController extends Controller
-{
-    public function getProducts(Request $request)
-    {
-        $products = Product::with('category', 'images', 'variants.images', 'variants.attributes')->get();
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         return $this->success('Products retrieved successfully', $products);
     }
@@ -98,11 +84,7 @@ class ProductController extends Controller
             'status' => 'nullable|string|in:active,draft,discontinued',
             'images' => 'nullable',
             'variants' => 'nullable|array',
-<<<<<<< HEAD
             'variants.*.sku' => 'nullable|string|distinct|unique:product_variants,sku',
-=======
-            'variants.*.sku' => 'nullable|string',
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'variants.*.price' => 'nullable|numeric|min:0',
             'variants.*.offer_price' => 'nullable|numeric|min:0',
             'variants.*.stock' => 'nullable|integer|min:0',
@@ -116,11 +98,7 @@ class ProductController extends Controller
 
         $product = Product::create([
             'name' => $request->name,
-<<<<<<< HEAD
             'slug' => $request->slug ?: $this->uniqueSlug($request->name),
-=======
-            'slug' => $request->slug ?? Str::slug($request->name),
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'description' => $request->description ?? '',
             'short_description' => $request->short_description ?? '',
             'price' => $request->price ?? 0,
@@ -176,7 +154,6 @@ class ProductController extends Controller
             return $this->error('Product not found', 404);
         }
 
-<<<<<<< HEAD
         if (OrderProduct::where('product_id', $product->id)->exists()) {
             // Order history must be preserved: hide the product instead of deleting it.
             $product->update(['status' => 'discontinued']);
@@ -187,11 +164,6 @@ class ProductController extends Controller
         foreach ($product->variants as $variant) {
             foreach ($variant->images as $img) {
                 $this->deleteImageFile($img->url);
-=======
-        foreach ($product->variants as $variant) {
-            foreach ($variant->images as $img) {
-                @unlink(public_path($img->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                 $img->delete();
             }
             $variant->attributes()->delete();
@@ -199,11 +171,7 @@ class ProductController extends Controller
         }
 
         foreach ($product->images as $image) {
-<<<<<<< HEAD
             $this->deleteImageFile($image->url);
-=======
-            @unlink(public_path($image->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             $image->delete();
         }
 
@@ -214,22 +182,12 @@ class ProductController extends Controller
 
     public function getSingleProduct(Request $request, $identifier)
     {
-<<<<<<< HEAD
         $product = CatalogCache::remember('product:'.md5((string) $identifier), 300, function () use ($identifier) {
             $query = Product::active()->with('category', 'images', 'variants.images', 'variants.attributes');
             $found = is_numeric($identifier) ? $query->find($identifier) : $query->where('slug', $identifier)->first();
 
             return $found?->toArray();
         });
-=======
-        $query = Product::with('category', 'images', 'variants.images', 'variants.attributes');
-
-        if (is_numeric($identifier)) {
-            $product = $query->find($identifier);
-        } else {
-            $product = $query->where('slug', $identifier)->first();
-        }
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         if (!$product) {
             return $this->error('Product not found', 404);
@@ -258,11 +216,7 @@ class ProductController extends Controller
             'images' => 'nullable',
             'variants' => 'nullable|array',
             'variants.*.id' => 'nullable|integer',
-<<<<<<< HEAD
             'variants.*.sku' => 'nullable|string|distinct',
-=======
-            'variants.*.sku' => 'nullable|string',
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'variants.*.price' => 'nullable|numeric|min:0',
             'variants.*.offer_price' => 'nullable|numeric|min:0',
             'variants.*.stock' => 'nullable|integer|min:0',
@@ -281,7 +235,6 @@ class ProductController extends Controller
             return $this->error('Product not found', 404);
         }
 
-<<<<<<< HEAD
         foreach ((array) $request->variants as $i => $v) {
             if (!empty($v['sku'])) {
                 $clash = ProductVariant::where('sku', $v['sku'])
@@ -296,11 +249,6 @@ class ProductController extends Controller
         $updateData = [];
         if ($request->has('name')) $updateData['name'] = $request->name;
         if ($request->filled('slug')) $updateData['slug'] = $request->slug;
-=======
-        $updateData = [];
-        if ($request->has('name')) $updateData['name'] = $request->name;
-        if ($request->has('slug')) $updateData['slug'] = $request->slug;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         if ($request->has('description')) $updateData['description'] = $request->description;
         if ($request->has('short_description')) $updateData['short_description'] = $request->short_description;
         if ($request->has('price')) $updateData['price'] = $request->price;
@@ -364,11 +312,7 @@ class ProductController extends Controller
                 if (array_key_exists('images_to_keep', $variantData) || array_key_exists('images', $variantData)) {
                     foreach ($variant->images as $img) {
                         if (!in_array($img->id, $imagesToKeep)) {
-<<<<<<< HEAD
                             $this->deleteImageFile($img->url);
-=======
-                            @unlink(public_path($img->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                             $img->delete();
                         }
                     }
@@ -385,17 +329,12 @@ class ProductController extends Controller
             if (!empty($variantsToDelete)) {
                 $variantsToDeleteModels = ProductVariant::whereIn('id', $variantsToDelete)->get();
                 foreach ($variantsToDeleteModels as $v) {
-<<<<<<< HEAD
                     if (OrderProduct::where('variant_id', $v->id)->exists()) {
                         $v->update(['stock' => 0]);
                         continue;
                     }
                     foreach ($v->images as $img) {
                         $this->deleteImageFile($img->url);
-=======
-                    foreach ($v->images as $img) {
-                        @unlink(public_path($img->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                         $img->delete();
                     }
                     $v->attributes()->delete();
@@ -416,93 +355,10 @@ class ProductController extends Controller
             return $this->error('Image not found', 404);
         }
 
-<<<<<<< HEAD
         $this->deleteImageFile($image->url);
-=======
-        @unlink(public_path($image->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $image->delete();
 
         return $this->success('Image deleted successfully');
-    }
-
-    public function searchProducts(Request $request)
-    {
-<<<<<<< HEAD
-        $query = Product::active()->with('category', 'images', 'variants.images', 'variants.attributes');
-=======
-        $query = Product::with('category', 'images', 'variants.images', 'variants.attributes');
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
-
-        $searchTerm = $request->get('q') ?? $request->get('search');
-
-        if ($searchTerm && !empty($searchTerm)) {
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'LIKE', '%'.$searchTerm.'%')
-                    ->orWhere('description', 'LIKE', '%'.$searchTerm.'%')
-                    ->orWhereHas('variants', function ($v) use ($searchTerm) {
-                        $v->where('sku', 'LIKE', '%'.$searchTerm.'%')
-                          ->orWhereHas('attributes', function ($a) use ($searchTerm) {
-                              $a->where('value', 'LIKE', '%'.$searchTerm.'%');
-                          });
-                    });
-            });
-        }
-
-        if ($request->has('category_id') && !empty($request->category_id)) {
-            $query->where('category_id', $request->category_id);
-        }
-
-        if ($request->has('min_price') && !empty($request->min_price)) {
-            $query->where(function ($q) use ($request) {
-                $q->where('price', '>=', $request->min_price)
-                  ->orWhereHas('variants', function ($v) use ($request) {
-                      $v->where('price', '>=', $request->min_price);
-                  });
-            });
-        }
-
-        if ($request->has('max_price') && !empty($request->max_price)) {
-            $query->where(function ($q) use ($request) {
-                $q->where('price', '<=', $request->max_price)
-                  ->orWhereHas('variants', function ($v) use ($request) {
-                      $v->where('price', '<=', $request->max_price);
-                  });
-            });
-        }
-
-        if ($request->has('in_stock')) {
-            $inStock = filter_var($request->in_stock, FILTER_VALIDATE_BOOLEAN);
-            if ($inStock) {
-                $query->where(function ($q) {
-                    $q->where('stock', '>', 0)
-                      ->orWhereHas('variants', function ($v) {
-                          $v->where('stock', '>', 0);
-                      });
-                });
-            }
-        }
-
-        $sortBy = $request->get('sort_by', 'created_at');
-        $sortOrder = $request->get('sort_order', 'desc');
-
-        $allowedSortFields = ['name', 'price', 'created_at', 'stock'];
-        if (in_array($sortBy, $allowedSortFields)) {
-            $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
-        }
-
-        $perPage = $request->get('per_page', 12);
-        $perPage = min(max($perPage, 1), 100);
-
-<<<<<<< HEAD
-        $page = (int) $request->get('page', 1);
-        $cacheKey = 'search:'.md5(json_encode($request->query()));
-        $products = CatalogCache::remember($cacheKey, 120, fn () => $query->paginate($perPage, ['*'], 'page', $page)->toArray());
-=======
-        $products = $query->paginate($perPage);
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
-
-        return $this->success('Products retrieved successfully', $products);
     }
 
     private function saveProductImages($productId, $images, Request $request, $baseKey)
@@ -533,24 +389,11 @@ class ProductController extends Controller
 
             $fileKey = $baseKey.'.'.$index.'.url';
             if ($request->hasFile($fileKey)) {
-<<<<<<< HEAD
                 $url = $this->storeImage($request->file($fileKey));
             } elseif (!empty($imageData['url']) && is_string($imageData['url'])) {
                 $url = $imageData['url'];
             } elseif (isset($imageData['url']) && $imageData['url'] instanceof \Illuminate\Http\UploadedFile) {
                 $url = $this->storeImage($imageData['url']);
-=======
-                $file = $request->file($fileKey);
-                $imageName = time().'-'.uniqid().'.'.$file->extension();
-                $file->move(public_path('images'), $imageName);
-                $url = 'images/'.$imageName;
-            } elseif (!empty($imageData['url']) && is_string($imageData['url'])) {
-                $url = $imageData['url'];
-            } elseif (isset($imageData['url']) && $imageData['url'] instanceof \Illuminate\Http\UploadedFile) {
-                $imageName = time().'-'.uniqid().'.'.$imageData['url']->extension();
-                $imageData['url']->move(public_path('images'), $imageName);
-                $url = 'images/'.$imageName;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             } elseif (isset($imageData['url']) && is_array($imageData['url'])) {
                 continue;
             }
@@ -593,24 +436,11 @@ class ProductController extends Controller
 
             $fileKey = $baseKey.'.'.$index.'.url';
             if ($request->hasFile($fileKey)) {
-<<<<<<< HEAD
                 $url = $this->storeImage($request->file($fileKey));
             } elseif (!empty($imageData['url']) && is_string($imageData['url'])) {
                 $url = $imageData['url'];
             } elseif (isset($imageData['url']) && $imageData['url'] instanceof \Illuminate\Http\UploadedFile) {
                 $url = $this->storeImage($imageData['url']);
-=======
-                $file = $request->file($fileKey);
-                $imageName = time().'-'.uniqid().'.'.$file->extension();
-                $file->move(public_path('images'), $imageName);
-                $url = 'images/'.$imageName;
-            } elseif (!empty($imageData['url']) && is_string($imageData['url'])) {
-                $url = $imageData['url'];
-            } elseif (isset($imageData['url']) && $imageData['url'] instanceof \Illuminate\Http\UploadedFile) {
-                $imageName = time().'-'.uniqid().'.'.$imageData['url']->extension();
-                $imageData['url']->move(public_path('images'), $imageName);
-                $url = 'images/'.$imageName;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             } elseif (isset($imageData['url']) && is_array($imageData['url'])) {
                 continue;
             }
@@ -702,7 +532,6 @@ class ProductController extends Controller
             return $this->error('Variant not found', 404);
         }
 
-<<<<<<< HEAD
         if (OrderProduct::where('variant_id', $variant->id)->exists()) {
             $variant->update(['stock' => 0]);
 
@@ -711,10 +540,6 @@ class ProductController extends Controller
 
         foreach ($variant->images as $img) {
             $this->deleteImageFile($img->url);
-=======
-        foreach ($variant->images as $img) {
-            @unlink(public_path($img->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             $img->delete();
         }
 
@@ -770,11 +595,7 @@ class ProductController extends Controller
 
             foreach ($variant->images as $img) {
                 if (!in_array($img->id, $keepIds)) {
-<<<<<<< HEAD
                     $this->deleteImageFile($img->url);
-=======
-                    @unlink(public_path($img->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                     $img->delete();
                 }
             }
@@ -806,14 +627,7 @@ class ProductController extends Controller
         $url = null;
 
         if ($request->hasFile('url')) {
-<<<<<<< HEAD
             $url = $this->storeImage($request->file('url'));
-=======
-            $file = $request->file('url');
-            $imageName = time().'-'.uniqid().'.'.$file->extension();
-            $file->move(public_path('images'), $imageName);
-            $url = 'images/'.$imageName;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         } elseif ($request->filled('url')) {
             $url = $request->url;
         }
@@ -838,11 +652,7 @@ class ProductController extends Controller
             return $this->error('Image not found', 404);
         }
 
-<<<<<<< HEAD
         $this->deleteImageFile($image->url);
-=======
-        @unlink(public_path($image->url));
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $image->delete();
 
         return $this->success('Image deleted successfully');

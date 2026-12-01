@@ -3,25 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\DeliveryCharge;
-<<<<<<< HEAD
 use App\Support\CatalogCache;
-=======
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use Illuminate\Http\Request;
 
 class DeliveryChargeController extends Controller
 {
     public function getDeliveryCharges(Request $request)
     {
-<<<<<<< HEAD
         // Public shoppers only see active options; admins (admin/* routes) see everything.
         $adminView = $request->is('api/admin/*');
         $charges = $adminView
             ? DeliveryCharge::all()
             : CatalogCache::remember('delivery-charges', 600, fn () => DeliveryCharge::where('status', true)->get()->toArray());
-=======
-        $charges = DeliveryCharge::all();
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         return $this->success('Delivery charges retrieved successfully', $charges);
     }
 

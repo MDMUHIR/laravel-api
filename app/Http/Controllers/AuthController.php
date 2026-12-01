@@ -4,10 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-<<<<<<< HEAD
-=======
-use Illuminate\Support\Facades\Auth;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
@@ -17,7 +13,6 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-<<<<<<< HEAD
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6',
@@ -40,29 +35,6 @@ class AuthController extends Controller
             'accessToken' => $token,
             'token_type' => 'Bearer',
         ]);
-=======
-            'name' => 'required|string',
-            'email' => 'required|string|unique:users',
-            'password' => 'required|string',
-        ]);
-
-        $user = new User([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
-
-        if ($user->save()) {
-            $tokenResult = $user->createToken('Personal Access Token');
-            $token = $tokenResult->plainTextToken;
-
-            return $this->success('Successfully created user!', [
-                'accessToken' => $token,
-            ]);
-        } else {
-            return $this->error('Provide proper details');
-        }
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 
     public function login(Request $request)
@@ -72,7 +44,6 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-<<<<<<< HEAD
         $user = User::where('email', $request->email)->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
@@ -80,16 +51,6 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('Personal Access Token')->plainTextToken;
-=======
-        $credentials = request(['email', 'password']);
-        if (! Auth::attempt($credentials)) {
-            return $this->error('Unauthorized');
-        }
-
-        $user = $request->user();
-        $tokenResult = $user->createToken('Personal Access Token');
-        $token = $tokenResult->plainTextToken;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         return $this->success('Successfully logged in', [
             'name' => $user->name,
@@ -107,11 +68,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-<<<<<<< HEAD
         $request->user()->currentAccessToken()?->delete();
-=======
-        $request->user()->tokens()->delete();
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         return response()->json([
             'message' => 'Successfully logged out',
@@ -120,27 +77,17 @@ class AuthController extends Controller
 
     public function getUsers()
     {
-<<<<<<< HEAD
         return response()->json([
             'success' => true,
             'status' => true,
             'message' => 'Users retrieved successfully',
             'data' => User::all(),
-=======
-        $users = User::all();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Users retrieved successfully',
-            'data' => $users,
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         ]);
     }
 
     public function addUser(Request $request)
     {
         $request->validate([
-<<<<<<< HEAD
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|unique:users',
             'password' => 'required|string|min:6',
@@ -160,39 +107,11 @@ class AuthController extends Controller
             'message' => 'User added successfully',
             'data' => $user,
         ]);
-=======
-            'name' => 'required|string',
-            'email' => 'required|string|unique:users',
-            'password' => 'required|string|min:6',
-            'type' => 'required|string', // Validate that type is required and must be a string
-        ]);
-
-        $user = new User([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'type' => $request->type, // Assign the type to the user
-        ]);
-
-        if ($user->save()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'User added successfully',
-                'data' => $user,
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to add user',
-            ], 500);
-        }
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 
     public function deleteUser(Request $request, $id)
     {
         $user = User::find($id);
-<<<<<<< HEAD
         if (! $user) {
             return $this->error('User not found', 404);
         }
@@ -205,8 +124,6 @@ class AuthController extends Controller
         }
 
         $user->tokens()->delete();
-=======
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $user->delete();
 
         return $this->success('User deleted successfully', $user);
@@ -215,7 +132,6 @@ class AuthController extends Controller
     public function updateUser(Request $request)
     {
         $this->validate($request, [
-<<<<<<< HEAD
             'id' => 'required|exists:users,id',
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|unique:users,email,'.$request->id,
@@ -227,32 +143,14 @@ class AuthController extends Controller
 
         if ($user->id === $request->user()->id && $request->type !== 'admin') {
             return $this->error('You cannot remove your own admin role', 400);
-=======
-            'id' => 'required|exists:users,id', // Ensure that the user exists
-            'name' => 'required|string',
-            'email' => 'required|string|email|unique:users,email,'.$request->id,
-            'type' => 'required|string',
-            'password' => 'nullable|string|min:6', // Password is optional and should have a minimum length if provided
-        ]);
-
-        $user = User::find($request->id);
-        if (! $user) {
-            return $this->error('User not found', 404);
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         }
 
         $user->name = $request->name;
         $user->email = $request->email;
         $user->type = $request->type;
 
-<<<<<<< HEAD
         if ($request->filled('password')) {
             $user->password = $request->password; // hashed by the model cast
-=======
-        // Update the password only if it is provided
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->password);
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         }
 
         $user->save();

@@ -3,17 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Banner;
-<<<<<<< HEAD
 use App\Support\CatalogCache;
-=======
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use Illuminate\Http\Request;
 
 class BannerController extends Controller
 {
     public function getBanners(Request $request)
     {
-<<<<<<< HEAD
         // Public visitors only ever see active banners; admin routes see all.
         $adminView = $request->is('api/admin/*');
 
@@ -27,15 +23,6 @@ class BannerController extends Controller
         };
 
         $banners = $adminView ? $fetch() : CatalogCache::remember('banners', 600, $fetch);
-=======
-        $query = Banner::query();
-
-        if ($request->has('active_only')) {
-            $query->active();
-        }
-
-        $banners = $query->ordered()->latest()->get();
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         return $this->success('Banners retrieved successfully', $banners);
     }
@@ -99,11 +86,7 @@ class BannerController extends Controller
         $banner->title = $request->title ?? $banner->title;
         $banner->description = $request->description ?? $banner->description;
         $banner->link = $request->link ?? $banner->link;
-<<<<<<< HEAD
         $banner->is_active = $request->has("is_active") ? $request->boolean("is_active") : $banner->is_active;
-=======
-        $banner->is_active = $request->is_published ?? $banner->is_active;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $banner->sort_order = $request->sort_order ?? $banner->sort_order;
 
         if ($request->hasFile('image')) {

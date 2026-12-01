@@ -2,19 +2,13 @@
 
 namespace App\Http\Controllers;
 
-<<<<<<< HEAD
 use App\Models\Category;
 use App\Support\CatalogCache;
 use Illuminate\Http\Request;
-=======
-use Illuminate\Http\Request;
-use App\Models\Category;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
-<<<<<<< HEAD
     public function getCategories(Request $request)
     {
         return $this->success('Categories retrieved successfully', CatalogCache::remember('categories', 600, fn () => Category::all()->toArray()));
@@ -33,36 +27,11 @@ class CategoryController extends Controller
         $category->slug = $this->uniqueSlug($request->name);
         $category->description = $request->description;
         $category->image = $this->storeImage($request->file('image'));
-=======
-    public function getCategories(Request $request) {
-        $categories = Category::all();
-        return $this->success('Categories retrieved successfully', $categories);
-    }
-    public function addCategory(Request $request) {
-        $this->validate($request, [
-            'name' => 'required',
-            'description' => 'required',
-            'image' => 'required',
-        ]);
-
-        // handle image upload
-        $image = $request->file('image');
-        $image_name = time() . '.' . $image->extension();
-        $image->move(public_path('images'), $image_name);
-
-        $category = new Category();
-        $category->name = $request->name;
-        $category->slug = Str::slug($request->name);
-        $category->description = $request->description;
-        $category->image = "images/".$image_name;
-        // $category->status = $request->status;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $category->save();
 
         return $this->success('Category added successfully', $category);
     }
 
-<<<<<<< HEAD
     public function updateCategory(Request $request)
     {
         $this->validate($request, [
@@ -131,15 +100,4 @@ class CategoryController extends Controller
 
         return $slug;
     }
-=======
-    public function deleteCategory (Request $request, $id) {
-        $category = Category::find($id);
-        if (!$category) {
-            return $this->error('Category not found', 404);
-        }
-        @unlink(public_path($category->image));
-        $category->delete();
-        return $this->success('Category deleted successfully');
-    }
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 }

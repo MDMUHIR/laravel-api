@@ -36,10 +36,7 @@ class Order extends Model
         'total_quantity',
         'total',
         'notes',
-<<<<<<< HEAD
         'stock_restored',
-=======
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     ];
 
     public function products()

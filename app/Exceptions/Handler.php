@@ -2,7 +2,6 @@
 
 namespace App\Exceptions;
 
-<<<<<<< HEAD
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
@@ -10,28 +9,16 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-=======
-use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use Throwable;
 
 class Handler extends ExceptionHandler
 {
-<<<<<<< HEAD
-=======
-    /**
-     * The list of the inputs that are never flashed to the session on validation exceptions.
-     *
-     * @var array<int, string>
-     */
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     protected $dontFlash = [
         'current_password',
         'password',
         'password_confirmation',
     ];
 
-<<<<<<< HEAD
     public function register(): void
     {
         $this->renderable(function (ValidationException $e, Request $request) {
@@ -65,15 +52,6 @@ class Handler extends ExceptionHandler
             }
 
             return null; // fall back to default (debug page or generic 500 JSON)
-=======
-    /**
-     * Register the exception handling callbacks for the application.
-     */
-    public function register(): void
-    {
-        $this->reportable(function (Throwable $e) {
-            //
->>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         });
     }
 }
