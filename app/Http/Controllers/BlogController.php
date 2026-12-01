@@ -23,6 +23,7 @@ class BlogController extends Controller
             $query->search($request->search);
         }
 
+<<<<<<< HEAD
         // Public visitors only ever see published posts; admin routes see drafts as well.
         if (! $request->is('api/admin/*') || $request->has('published_only')) {
             $query->published();
@@ -30,6 +31,13 @@ class BlogController extends Controller
 
         $perPage = min(max((int) ($request->per_page ?? 10), 1), 100);
         $blogs = $query->latest()->paginate($perPage);
+=======
+        if ($request->has('published_only')) {
+            $query->published();
+        }
+
+        $blogs = $query->latest()->paginate($request->per_page ?? 10);
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         $formattedBlogs = collect($blogs->items())->map(function ($blog) {
             return $this->formatBlog($blog);
@@ -58,21 +66,32 @@ class BlogController extends Controller
             'published_at' => $blog->published_at ? $blog->published_at->format('Y-m-d\TH:i:s.v\Z') : null,
             'views' => $blog->views,
             'is_featured' => $blog->is_featured,
+<<<<<<< HEAD
             'is_published' => (bool) $blog->is_published,
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'author' => [
                 'id' => $blog->user->id,
                 'name' => $blog->user->name,
             ],
             'image' => $blog->images->first()?->image_path,
+<<<<<<< HEAD
             'images' => $blog->images->pluck('image_path')->values()->toArray(),
             'tags' => $blog->tags->pluck('name')->toArray(),
             'tag_ids' => $blog->tags->pluck('id')->values()->toArray(),
+=======
+            'tags' => $blog->tags->pluck('name')->toArray(),
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         ];
     }
 
     public function getSingleBlog(Request $request, $id)
     {
+<<<<<<< HEAD
         $blog = Blog::with('tags', 'user:id,name,email')->published()->find($id);
+=======
+        $blog = Blog::with('tags', 'user:id,name,email')->find($id);
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         if (! $blog) {
             return $this->error('Blog not found', 404);
         }
@@ -149,10 +168,18 @@ class BlogController extends Controller
         }
 
         $blog->title = $request->title;
+<<<<<<< HEAD
         $blog->content = $request->content;
         $blog->is_published = $request->boolean('is_published');
 
         if ($blog->is_published && ! $blog->published_at) {
+=======
+        $blog->slug = Str::slug($request->title).'-'.time();
+        $blog->content = $request->content;
+        $blog->is_published = $request->is_published ?? false;
+
+        if ($request->is_published && ! $blog->published_at) {
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             $blog->published_at = now();
         }
 

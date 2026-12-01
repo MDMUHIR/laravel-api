@@ -19,5 +19,9 @@ yarn-error.log
 /.vscode
 
 .DS*
+<<<<<<< HEAD
 public/images/*
 !public/images/.gitkeep
+=======
+public/images/*
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225

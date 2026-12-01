@@ -4,18 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\Coupon;
+<<<<<<< HEAD
 use App\Models\DeliveryCharge;
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use App\Models\Order;
 use App\Models\OrderProduct;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductVariant;
+<<<<<<< HEAD
 use App\Support\CatalogCache;
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+<<<<<<< HEAD
     public const STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'returned', 'refunded'];
 
     public const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
@@ -29,11 +36,20 @@ class OrderController extends Controller
         $this->validateCheckout($request);
 
         $cart = Cart::where('user_id', $request->user()->id)->where('is_selected', true)->get();
+=======
+    public function addOrder(Request $request)
+    {
+        $cart = Cart::with(['product.images', 'variant.attributes'])
+            ->where('user_id', $request->user()->id)
+            ->where('is_selected', true)
+            ->get();
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         if ($cart->isEmpty()) {
             return $this->error('No items selected for order', 400);
         }
 
+<<<<<<< HEAD
         $lines = $cart->map(fn ($c) => [
             'product_id' => $c->product_id,
             'variant_id' => $c->variant_id,
@@ -54,17 +70,209 @@ class OrderController extends Controller
             $items = [[
                 'product_id' => $request->product_id,
                 'variant_id' => $request->variant_id,
+=======
+        try {
+            $order = DB::transaction(function () use ($request, $cart) {
+                $order = $this->createOrder($request, $request->user()->id);
+
+                foreach ($cart as $item) {
+                    $product = Product::where('id', $item->product_id)->lockForUpdate()->first();
+                    if (!$product) {
+                        throw new \Exception('Product not found: ' . $item->product_id);
+                    }
+
+                    $variant = null;
+                    $availableStock = null;
+
+                    if ($item->variant_id) {
+                        $variant = ProductVariant::where('id', $item->variant_id)
+                            ->lockForUpdate()
+                            ->first();
+                        if (!$variant) {
+                            throw new \Exception('Variant not found: ' . $item->variant_id);
+                        }
+                        $availableStock = $variant->stock;
+                    } else {
+                        $availableStock = $product->stock;
+                    }
+
+                    if ($availableStock !== null && $item->quantity > $availableStock) {
+                        $itemName = $product->name . ($variant ? ' (' . $variant->sku . ')' : '');
+                        throw new \Exception('Insufficient stock for product: ' . $itemName);
+                    }
+
+                    $this->createOrderItem($order->id, $product, $variant, $item->quantity, $item->price);
+
+                    if ($availableStock !== null) {
+                        $decrement = min($item->quantity, $availableStock);
+                        if ($decrement > 0) {
+                            if ($variant) {
+                                $variant->decrement('stock', $decrement);
+                            } else {
+                                $product->decrement('stock', $decrement);
+                            }
+                        }
+                    }
+                }
+
+                Cart::where('user_id', $request->user()->id)
+                    ->where('is_selected', true)
+                    ->delete();
+
+                $this->updateOrderTotals($order, $request);
+
+                return $order;
+            });
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
+        }
+
+        return $this->success('Order placed successfully', $this->formatOrder($order->fresh()->load('items', 'statusHistories')));
+    }
+
+    public function directOrder(Request $request)
+    {
+        $items = $request->items;
+
+        if (!$items || !is_array($items)) {
+            $items = [[
+                'product_id' => $request->product_id,
+                'variant_id' => $request->variant_id ?? null,
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                 'quantity' => $request->quantity,
             ]];
         }
 
+<<<<<<< HEAD
         return $this->placeOrder($request, array_values($items), false);
+=======
+        if (empty($items)) {
+            return $this->error('No items provided', 400);
+        }
+
+        $request->validate([
+            'payment_method' => 'required|string',
+        ]);
+
+        $errors = [];
+        $validatedItems = [];
+
+        foreach ($items as $index => $item) {
+            $productId = $item['product_id'] ?? null;
+            $variantId = $item['variant_id'] ?? null;
+            $quantity = $item['quantity'] ?? 1;
+
+            if (!$productId) {
+                $errors[] = 'Item ' . ($index + 1) . ': Product ID is required';
+                continue;
+            }
+
+            if (!is_numeric($quantity) || $quantity < 1) {
+                $errors[] = 'Item ' . ($index + 1) . ': Quantity must be at least 1';
+                continue;
+            }
+
+            $product = Product::with('images')->find($productId);
+            if (!$product) {
+                $errors[] = 'Item ' . ($index + 1) . ': Product not found';
+                continue;
+            }
+
+            $variant = null;
+            $price = $item['price'] ?? null;
+            $availableStock = null;
+
+            if ($variantId) {
+                $variant = ProductVariant::where('id', $variantId)
+                    ->where('product_id', $productId)
+                    ->with('attributes')
+                    ->first();
+
+                if (!$variant) {
+                    $errors[] = 'Item ' . ($index + 1) . ': Variant not found';
+                    continue;
+                }
+
+                $price = $price ?? ($variant->offer_price ?? $variant->price);
+                $availableStock = $variant->stock;
+            } else {
+                if ($product->variants()->exists()) {
+                    $errors[] = 'Item ' . ($index + 1) . ': Please select a variant';
+                    continue;
+                }
+                $price = $price ?? ($product->offer_price ?? $product->price);
+                $availableStock = $product->stock;
+            }
+
+            if ($availableStock !== null && $quantity > $availableStock) {
+                $errors[] = 'Item ' . ($index + 1) . ': Insufficient stock';
+                continue;
+            }
+
+            $validatedItems[] = [
+                'product' => $product,
+                'variant' => $variant,
+                'quantity' => $quantity,
+                'price' => $price,
+            ];
+        }
+
+        if (empty($validatedItems) && !empty($errors)) {
+            return $this->error(implode('. ', $errors), 400);
+        }
+
+        try {
+            $order = DB::transaction(function () use ($request, $validatedItems) {
+                $order = $this->createOrder($request, $request->user()->id);
+
+                foreach ($validatedItems as $item) {
+                    $product = Product::where('id', $item['product']->id)->lockForUpdate()->first();
+
+                    $variant = null;
+                    $availableStock = null;
+
+                    if ($item['variant']) {
+                        $variant = ProductVariant::where('id', $item['variant']->id)->lockForUpdate()->first();
+                        $availableStock = $variant ? $variant->stock : null;
+                    } else {
+                        $availableStock = $product ? $product->stock : null;
+                    }
+
+                    if ($availableStock !== null && $item['quantity'] > $availableStock) {
+                        throw new \Exception('Insufficient stock for product: ' . ($product->name ?? ''));
+                    }
+
+                    $this->createOrderItem($order->id, $product, $item['variant'], $item['quantity'], $item['price']);
+
+                    if ($availableStock !== null) {
+                        $decrement = min($item['quantity'], $availableStock);
+                        if ($decrement > 0) {
+                            if ($variant) {
+                                $variant->decrement('stock', $decrement);
+                            } elseif ($product) {
+                                $product->decrement('stock', $decrement);
+                            }
+                        }
+                    }
+                }
+
+                $this->updateOrderTotals($order, $request);
+
+                return $order;
+            });
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 400);
+        }
+
+        return $this->success('Order placed successfully', $this->formatOrder($order->fresh()->load('items', 'statusHistories')));
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 
     public function getOrder(Request $request)
     {
         $orders = Order::with('items', 'statusHistories')
             ->where('user_id', $request->user()->id)
+<<<<<<< HEAD
             ->latest('id')
             ->get();
 
@@ -120,23 +328,40 @@ class OrderController extends Controller
         CatalogCache::flush();
 
         return $this->success('Order cancelled', $this->formatOrder($result[1]->fresh()->load('items', 'statusHistories')));
+=======
+            ->latest()
+            ->get();
+
+        return $this->success('Orders retrieved successfully', $orders->map(fn($o) => $this->formatOrder($o)));
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 
     public function getAdminOrders(Request $request)
     {
         $orders = Order::with('items', 'statusHistories', 'user')
+<<<<<<< HEAD
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->latest('id')
             ->get();
 
         return $this->success('Orders retrieved successfully', $orders->map(fn ($o) => $this->formatOrder($o)));
+=======
+            ->latest()
+            ->get();
+
+        return $this->success('Orders retrieved successfully', $orders->map(fn($o) => $this->formatOrder($o)));
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 
     public function getAdminOrder(Request $request, $id)
     {
         $order = Order::with('items', 'statusHistories', 'user')->find($id);
 
+<<<<<<< HEAD
         if (! $order) {
+=======
+        if (!$order) {
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             return $this->error('Order not found', 404);
         }
 
@@ -145,6 +370,7 @@ class OrderController extends Controller
 
     public function updateAdminOrder(Request $request)
     {
+<<<<<<< HEAD
         $this->validate($request, [
             'id' => 'required|integer',
             'status' => 'nullable|string|in:'.implode(',', self::STATUSES),
@@ -221,10 +447,56 @@ class OrderController extends Controller
                     }
 
                     $orderProduct->quantity = (int) $newQty;
+=======
+        $order = Order::find($request->id);
+        if (!$order) {
+            return $this->error('Order not found', 404);
+        }
+
+        $oldStatus = $order->status;
+
+        if ($request->has('status')) {
+            $order->status = $request->status;
+        }
+        if ($request->has('notes')) {
+            $order->notes = $request->notes;
+        }
+        if ($request->has('payment_status')) {
+            $order->payment_status = $request->payment_status;
+        }
+        if ($request->has('delivery_charge')) {
+            $order->delivery_charge = $request->delivery_charge;
+        }
+        if ($request->has('shipping_method')) {
+            $order->shipping_method = $request->shipping_method;
+        }
+        $order->save();
+
+        if ($request->has('status') && $request->status !== $oldStatus) {
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'status' => $request->status,
+                'label' => $this->statusLabel($request->status),
+                'note' => $request->status_note ?? null,
+                'created_by' => $request->user()?->name ?? 'admin',
+                'created_at' => now(),
+            ]);
+        }
+
+        $products = $request->products;
+        if ($products) {
+            foreach ($products as $product) {
+                $orderProduct = OrderProduct::where('order_id', $order->id)
+                    ->where('product_id', $product['id'])
+                    ->first();
+                if ($orderProduct && isset($product['pivot']['quantity'])) {
+                    $orderProduct->quantity = $product['pivot']['quantity'];
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                     $orderProduct->line_total = $orderProduct->quantity * $orderProduct->unit_price;
                     $orderProduct->save();
                 }
             }
+<<<<<<< HEAD
 
             $this->updateOrderTotals($order);
 
@@ -475,6 +747,56 @@ class OrderController extends Controller
 
         // Unique, race-free order number derived from the new primary key.
         $order->order_number = 'ORD-'.now()->format('Ymd').'-'.str_pad((string) $order->id, 4, '0', STR_PAD_LEFT);
+=======
+        }
+
+        $this->updateOrderTotals($order, $request);
+
+        return $this->success('Order updated successfully', $this->formatOrder($order->fresh()->load('items', 'statusHistories')));
+    }
+
+    private function createOrder(Request $request, $userId): Order
+    {
+        $nextId = DB::table('orders')->max('id') + 1;
+        $orderNumber = 'ORD-' . now()->format('Ymd') . '-' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
+        $customer = $request->input('customer', []);
+        $shippingAddress = $request->input('shipping_address', []);
+        $pricing = $request->input('pricing', []);
+        $shipping = $request->input('shipping', []);
+
+        $order = new Order;
+        $order->user_id = $userId;
+        $order->order_number = $orderNumber;
+        $order->status = 'pending';
+        $order->payment_method = $request->input('payment_method', $pricing['payment_method'] ?? null);
+        $order->payment_status = 'pending';
+
+        $order->name = $customer['name'] ?? $request->name;
+        $order->email = $customer['email'] ?? $request->email;
+        $order->phone = $customer['phone'] ?? $request->phone;
+        $order->phone_alt = $customer['phone_alt'] ?? $request->phone_alt;
+
+        $order->line1 = $shippingAddress['line1'] ?? $request->line1;
+        $order->line2 = $shippingAddress['line2'] ?? $request->line2;
+        $order->district = $shippingAddress['district'] ?? $request->district;
+        $order->city = $shippingAddress['city'] ?? $request->city;
+        $order->country = $shippingAddress['country'] ?? $request->country;
+
+        $order->currency = $pricing['currency'] ?? 'BDT';
+
+        $order->delivery_charge = $pricing['delivery_charge'] ?? $request->delivery_charge;
+        $order->discount_type = $pricing['discount_type'] ?? $request->discount_type;
+        $order->discount = $pricing['discount'] ?? $request->discount ?? 0;
+
+        $couponCode = $pricing['coupon_code'] ?? $request->coupon_code ?? $request->coupon;
+        $order->coupon_code = $couponCode;
+
+        $order->shipping_method = $shipping['method'] ?? $request->shipping_method;
+        $order->estimated_delivery_days = $shipping['estimated_delivery_days'] ?? $request->estimated_delivery_days;
+
+        $order->notes = $request->notes;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $order->save();
 
         OrderStatusHistory::create([
@@ -482,13 +804,18 @@ class OrderController extends Controller
             'status' => 'pending',
             'label' => 'Order Placed',
             'note' => null,
+<<<<<<< HEAD
             'created_by' => $request->user()->name ?? 'customer',
+=======
+            'created_by' => $request->user()?->name ?? 'customer',
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'created_at' => now(),
         ]);
 
         return $order;
     }
 
+<<<<<<< HEAD
     private function createOrderItem($orderId, Product $product, ?ProductVariant $variant, $quantity, $price): void
     {
         $originalPrice = $variant ? (float) $variant->price : (float) $product->price;
@@ -506,10 +833,36 @@ class OrderController extends Controller
         $stockSnapshot = $variant
             ? ['variant_id' => $variant->id, 'stock' => $variant->stock]
             : ['product_id' => $product->id, 'stock' => $product->stock];
+=======
+    private function createOrderItem($orderId, $product, $variant = null, $quantity, $price)
+    {
+        $unitPrice = $price;
+        $originalPrice = $variant ? ($variant->price ?? $product->price) : $product->price;
+        $discount = $originalPrice - $unitPrice;
+
+        $featuredImage = $product->images->firstWhere('is_featured', true)
+            ?? $product->images->first();
+
+        $attributes = [];
+        if ($variant) {
+            $attributes = $variant->attributes->map(fn($a) => [
+                'attribute' => $a->attribute,
+                'value' => $a->value,
+            ])->toArray();
+        }
+
+        $stockSnapshot = null;
+        if ($variant) {
+            $stockSnapshot = ['variant_id' => $variant->id, 'stock' => $variant->stock];
+        } elseif ($product) {
+            $stockSnapshot = ['product_id' => $product->id, 'stock' => $product->stock];
+        }
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         OrderProduct::create([
             'order_id' => $orderId,
             'product_id' => $product->id,
+<<<<<<< HEAD
             'variant_id' => $variant?->id,
             'name' => $product->name,
             'slug' => $product->slug,
@@ -522,10 +875,25 @@ class OrderController extends Controller
             'quantity' => $quantity,
             'price' => $price,
             'line_total' => $quantity * $price,
+=======
+            'variant_id' => $variant ? $variant->id : null,
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'sku' => $variant ? $variant->sku : null,
+            'image' => $featuredImage ? $featuredImage->url : null,
+            'attributes' => $attributes,
+            'original_price' => $originalPrice,
+            'unit_price' => $unitPrice,
+            'discount' => max($discount, 0),
+            'quantity' => $quantity,
+            'price' => $price,
+            'line_total' => $quantity * $unitPrice,
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'stock_snapshot' => $stockSnapshot,
         ]);
     }
 
+<<<<<<< HEAD
     /** Put the stock of every line back (once only, guarded by stock_restored). */
     private function restoreStock(Order $order): void
     {
@@ -589,6 +957,40 @@ class OrderController extends Controller
         }
 
         $items = $order->items->map(fn ($item) => [
+=======
+    private function updateOrderTotals(Order $order, Request $request)
+    {
+        $items = $order->items()->get();
+        $totalQuantity = $items->sum('quantity');
+        $totalItems = $items->count();
+        $subtotal = $items->sum('line_total');
+
+        $order->total_items = $totalItems;
+        $order->total_quantity = $totalQuantity;
+        $order->subtotal = $subtotal;
+
+        $discountedSubtotal = $subtotal;
+
+        if ($order->discount > 0) {
+            if ($order->discount_type === 'percentage') {
+                $discountedSubtotal = $subtotal - ($subtotal * $order->discount / 100);
+            } else {
+                $discountedSubtotal = $subtotal - $order->discount;
+            }
+        }
+
+        $order->total = max($discountedSubtotal, 0) + ($order->delivery_charge ?? 0);
+        $order->save();
+    }
+
+    private function formatOrder($order): array
+    {
+        if (!$order) {
+            return [];
+        }
+
+        $items = $order->items->map(fn($item) => [
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'id' => $item->id,
             'product_id' => $item->product_id,
             'variant_id' => $item->variant_id,
@@ -605,7 +1007,11 @@ class OrderController extends Controller
             'stock_snapshot' => $item->stock_snapshot,
         ])->values()->toArray();
 
+<<<<<<< HEAD
         $statusHistory = $order->statusHistories->map(fn ($h) => [
+=======
+        $statusHistory = $order->statusHistories->map(fn($h) => [
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             'status' => $h->status,
             'label' => $h->label ?? $this->statusLabel($h->status),
             'note' => $h->note,
@@ -613,6 +1019,11 @@ class OrderController extends Controller
             'created_at' => $h->created_at ? $h->created_at->toIso8601String() : null,
         ])->values()->toArray();
 
+<<<<<<< HEAD
+=======
+        $user = $order->relationLoaded('user') ? $order->user : null;
+
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         return [
             'id' => $order->id,
             'order_number' => $order->order_number,
@@ -639,7 +1050,10 @@ class OrderController extends Controller
                 'delivery_charge' => (float) ($order->delivery_charge ?? 0),
                 'discount' => (float) ($order->discount ?? 0),
                 'discount_type' => $order->discount_type,
+<<<<<<< HEAD
                 'discount_amount' => $this->discountAmount($order),
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                 'coupon_code' => $order->coupon_code,
                 'total' => (float) ($order->total ?? 0),
             ],

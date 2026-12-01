@@ -12,6 +12,7 @@ class Coupon extends Model
     protected $fillable = [
         'code',
         'type',
+<<<<<<< HEAD
         'discount',
         'is_active',
         'expires_at',
@@ -54,4 +55,8 @@ class Coupon extends Model
 
         return round(min(max($amount, 0), $subtotal), 2);
     }
+=======
+        'discount'
+    ];
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 }

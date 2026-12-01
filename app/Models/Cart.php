@@ -23,10 +23,13 @@ class Cart extends Model
         'is_selected' => false,
     ];
 
+<<<<<<< HEAD
     protected $casts = [
         'is_selected' => 'boolean',
     ];
 
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     public function product()
     {
         return $this->belongsTo(Product::class);
@@ -37,6 +40,7 @@ class Cart extends Model
         return $this->belongsTo(ProductVariant::class);
     }
 
+<<<<<<< HEAD
     public function getEffectivePriceAttribute()
     {
         if ($this->variant) {
@@ -44,6 +48,21 @@ class Cart extends Model
         }
 
         return $this->product ? $this->product->unitPrice() : $this->price;
+=======
+    protected $casts = [
+        'is_selected' => 'boolean',
+    ];
+
+    public function getEffectivePriceAttribute()
+    {
+        if ($this->variant && $this->variant->offer_price) {
+            return $this->variant->offer_price;
+        }
+        if ($this->variant) {
+            return $this->variant->price;
+        }
+        return $this->price;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 
     public function getEffectiveStockAttribute()
@@ -51,7 +70,11 @@ class Cart extends Model
         if ($this->variant) {
             return $this->variant->stock;
         }
+<<<<<<< HEAD
 
         return $this->product?->stock;
+=======
+        return $this->product->stock;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 }

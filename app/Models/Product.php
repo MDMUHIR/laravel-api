@@ -2,14 +2,21 @@
 
 namespace App\Models;
 
+<<<<<<< HEAD
 use App\Models\Concerns\FlushesCatalogCache;
 use Illuminate\Database\Eloquent\Builder;
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
+<<<<<<< HEAD
     use FlushesCatalogCache, HasFactory;
+=======
+    use HasFactory;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
     protected $fillable = [
         'name',
@@ -23,6 +30,7 @@ class Product extends Model
         'category_id',
     ];
 
+<<<<<<< HEAD
     /** Lets the storefront know whether to render the variant picker. */
     protected $appends = ['has_variants'];
 
@@ -33,6 +41,8 @@ class Product extends Model
             : $this->variants()->exists();
     }
 
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -47,6 +57,7 @@ class Product extends Model
     {
         return $this->hasMany(ProductVariant::class);
     }
+<<<<<<< HEAD
 
     /** Products visible to shoppers. */
     public function scopeActive(Builder $query): Builder
@@ -58,4 +69,6 @@ class Product extends Model
     {
         return ProductVariant::resolvePrice($this->price, $this->offer_price);
     }
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 }

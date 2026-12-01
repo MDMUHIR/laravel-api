@@ -11,6 +11,7 @@ class CartController extends Controller
 {
     public function getCart(Request $request)
     {
+<<<<<<< HEAD
         $cart = Cart::with(['product.images', 'variant.images', 'variant.attributes'])
             ->where('user_id', $request->user()->id)
             ->get();
@@ -27,6 +28,12 @@ class CartController extends Controller
                 $item->save();
             }
         }
+=======
+        $cart = Cart::with([
+            'product.images',
+            'variant.images',
+        ])->where('user_id', $request->user()->id)->get();
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         return $this->success('Get cart', $cart);
     }
@@ -38,7 +45,10 @@ class CartController extends Controller
         if (! $items || ! is_array($items)) {
             $this->validate($request, [
                 'product_id' => 'required|integer',
+<<<<<<< HEAD
                 'variant_id' => 'nullable|integer',
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                 'quantity' => 'required|integer|min:1',
             ]);
 
@@ -53,12 +63,16 @@ class CartController extends Controller
         $errors = [];
 
         foreach ($items as $index => $item) {
+<<<<<<< HEAD
             $label = 'Item '.($index + 1).': ';
+=======
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             $productId = $item['product_id'] ?? null;
             $variantId = $item['variant_id'] ?? null;
             $quantity = $item['quantity'] ?? 1;
 
             if (! $productId) {
+<<<<<<< HEAD
                 $errors[] = $label.'Product ID is required';
                 continue;
             }
@@ -72,10 +86,28 @@ class CartController extends Controller
             $product = Product::active()->find($productId);
             if (! $product) {
                 $errors[] = $label.'Product not found';
+=======
+                $errors[] = 'Item '.($index + 1).': Product ID is required';
+
+                continue;
+            }
+
+            if (! is_numeric($quantity) || $quantity < 1) {
+                $errors[] = 'Item '.($index + 1).': Quantity must be at least 1';
+
+                continue;
+            }
+
+            $product = Product::find($productId);
+            if (! $product) {
+                $errors[] = 'Item '.($index + 1).': Product not found';
+
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                 continue;
             }
 
             $variant = null;
+<<<<<<< HEAD
 
             if ($variantId) {
                 $variant = ProductVariant::where('id', $variantId)->where('product_id', $product->id)->first();
@@ -109,13 +141,80 @@ class CartController extends Controller
                 $existCart->quantity = $newQuantity;
                 $existCart->price = $price;
                 $existCart->total = $newQuantity * $price;
+=======
+            $price = $item['price'] ?? null;
+
+            if ($variantId) {
+                $variant = ProductVariant::where('id', $variantId)
+                    ->where('product_id', $productId)
+                    ->first();
+
+                if (! $variant) {
+                    $errors[] = 'Item '.($index + 1).': Variant not found';
+
+                    continue;
+                }
+
+                $price = $price ?? ($variant->offer_price ?? $variant->price);
+
+                if ($variant->stock !== null && $quantity > $variant->stock) {
+                    $errors[] = 'Item '.($index + 1).': Requested quantity exceeds available stock';
+
+                    continue;
+                }
+            } elseif ($product->variants()->exists()) {
+                $errors[] = 'Item '.($index + 1).': Please select a variant';
+
+                continue;
+            } else {
+                $price = $price ?? ($product->offer_price ?? $product->price);
+
+                if ($product->stock !== null && $quantity > $product->stock) {
+                    $errors[] = 'Item '.($index + 1).': Requested quantity exceeds available stock';
+
+                    continue;
+                }
+            }
+
+            $query = Cart::where('user_id', $request->user()->id)
+                ->where('product_id', $productId);
+
+            if ($variantId) {
+                $query->where('variant_id', $variantId);
+            } else {
+                $query->whereNull('variant_id');
+            }
+
+            $existCart = $query->first();
+
+            if ($existCart) {
+                $newQuantity = $existCart->quantity + $quantity;
+
+                if ($variant && $variant->stock !== null && $newQuantity > $variant->stock) {
+                    $errors[] = 'Item '.($index + 1).': Requested quantity exceeds available stock';
+
+                    continue;
+                } elseif (! $variant && $product->stock !== null && $newQuantity > $product->stock) {
+                    $errors[] = 'Item '.($index + 1).': Requested quantity exceeds available stock';
+
+                    continue;
+                }
+
+                $existCart->quantity = $newQuantity;
+                $existCart->total = $existCart->quantity * $existCart->price;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                 $existCart->save();
                 $addedItems[] = $existCart;
             } else {
                 $cart = new Cart;
                 $cart->user_id = $request->user()->id;
+<<<<<<< HEAD
                 $cart->product_id = $product->id;
                 $cart->variant_id = $variant?->id;
+=======
+                $cart->product_id = $productId;
+                $cart->variant_id = $variantId;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
                 $cart->quantity = $quantity;
                 $cart->price = $price;
                 $cart->total = $quantity * $price;
@@ -145,8 +244,12 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
+<<<<<<< HEAD
         $cart = Cart::with(['product', 'variant'])
             ->where('user_id', $request->user()->id)
+=======
+        $cart = Cart::where('user_id', $request->user()->id)
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             ->where('id', $request->cart_id)
             ->first();
 
@@ -154,6 +257,7 @@ class CartController extends Controller
             return $this->error('Cart item not found', 404);
         }
 
+<<<<<<< HEAD
         $stock = $cart->effective_stock;
         if ($stock !== null && $request->quantity > $stock) {
             return $this->error('Requested quantity exceeds available stock', 400);
@@ -163,6 +267,18 @@ class CartController extends Controller
         $cart->quantity = (int) $request->quantity;
         $cart->price = $price;
         $cart->total = $cart->quantity * $price;
+=======
+        if ($cart->variant) {
+            if ($cart->variant->stock !== null && $request->quantity > $cart->variant->stock) {
+                return $this->error('Requested quantity exceeds available stock', 400);
+            }
+        } elseif ($cart->product->stock !== null && $request->quantity > $cart->product->stock) {
+            return $this->error('Requested quantity exceeds available stock', 400);
+        }
+
+        $cart->quantity = $request->quantity;
+        $cart->total = $request->quantity * $cart->price;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $cart->save();
 
         return $this->success('Update cart', $cart);
@@ -170,7 +286,13 @@ class CartController extends Controller
 
     public function deleteCart(Request $request, $id)
     {
+<<<<<<< HEAD
         $cart = Cart::where('user_id', $request->user()->id)->where('id', $id)->first();
+=======
+        $cart = Cart::where('user_id', $request->user()->id)
+            ->where('id', $id)
+            ->first();
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         if (! $cart) {
             return $this->error('Cart item not found', 404);
@@ -183,18 +305,28 @@ class CartController extends Controller
 
     public function toggleSelection(Request $request)
     {
+<<<<<<< HEAD
         $this->validate($request, [
             'cart_id' => 'required|integer',
             'is_selected' => 'required|boolean',
         ]);
 
         $cart = Cart::where('user_id', $request->user()->id)->where('id', $request->cart_id)->first();
+=======
+        $cart = Cart::where('user_id', $request->user()->id)
+            ->where('id', $request->cart_id)
+            ->first();
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         if (! $cart) {
             return $this->error('Cart item not found', 404);
         }
 
+<<<<<<< HEAD
         $cart->is_selected = $request->boolean('is_selected');
+=======
+        $cart->is_selected = $request->is_selected;
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         $cart->save();
 
         return $this->success('Cart selection updated', $cart);
@@ -202,23 +334,52 @@ class CartController extends Controller
 
     public function selectAll(Request $request)
     {
+<<<<<<< HEAD
         $count = Cart::where('user_id', $request->user()->id)->where('is_selected', false)->update(['is_selected' => true]);
 
         if ($count === 0) {
             return $this->error('No unselected items in cart', 400);
         }
 
+=======
+        $cart = Cart::where('user_id', $request->user()->id)
+            ->where('is_selected', false)
+            ->get();
+
+        if ($cart->isEmpty()) {
+            return $this->error('No unselected items in cart', 400);
+        }
+
+        $count = $cart->count();
+        Cart::where('user_id', $request->user()->id)
+            ->where('is_selected', false)
+            ->update(['is_selected' => true]);
+
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         return $this->success("Selected $count items for checkout", null);
     }
 
     public function deselectAll(Request $request)
     {
+<<<<<<< HEAD
         $count = Cart::where('user_id', $request->user()->id)->where('is_selected', true)->update(['is_selected' => false]);
+=======
+        $count = Cart::where('user_id', $request->user()->id)
+            ->where('is_selected', true)
+            ->count();
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
         if ($count === 0) {
             return $this->error('No selected items in cart', 400);
         }
 
+<<<<<<< HEAD
+=======
+        Cart::where('user_id', $request->user()->id)
+            ->where('is_selected', true)
+            ->update(['is_selected' => false]);
+
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
         return $this->success("Deselected $count items", null);
     }
 }

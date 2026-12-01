@@ -37,6 +37,7 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
 });
 
+<<<<<<< HEAD
 Route::get('products', [ProductController::class, 'getProducts'])->middleware('public.cache:60,300');
 Route::get('products/search', [ProductController::class, 'searchProducts'])->middleware('public.cache:30,120');
 Route::get('products/{identifier}', [ProductController::class, 'getSingleProduct'])->middleware('public.cache:60,300');
@@ -45,6 +46,16 @@ Route::get('categories', [CategoryController::class, 'getCategories'])->middlewa
 Route::get('banners', [BannerController::class, 'getBanners'])->middleware('public.cache:300,600');
 
 Route::get('delivery-charges', [DeliveryChargeController::class, 'getDeliveryCharges'])->middleware('public.cache:60,120');
+=======
+Route::get('products', [ProductController::class, 'getProducts']);
+Route::get('products/search', [ProductController::class, 'searchProducts']);
+Route::get('products/{identifier}', [ProductController::class, 'getSingleProduct']);
+Route::get('categories', [CategoryController::class, 'getCategories']);
+
+Route::get('banners', [BannerController::class, 'getBanners']);
+
+Route::get('delivery-charges', [DeliveryChargeController::class, 'getDeliveryCharges']);
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
 
 Route::get('blogs', [BlogController::class, 'getBlogs']);
 Route::get('blogs/{id}', [BlogController::class, 'getSingleBlog']);
@@ -60,10 +71,15 @@ Route::group(['prefix' => 'admin'], function () {
             Route::delete('users/delete/{id}', [AuthController::class, 'deleteUser']);
 
             Route::post('categories/add', [CategoryController::class, 'addCategory']);
+<<<<<<< HEAD
             Route::post('categories/update', [CategoryController::class, 'updateCategory']);
             Route::delete('categories/delete/{id}', [CategoryController::class, 'deleteCategory']);
 
             Route::get('products', [ProductController::class, 'getAdminProducts']);
+=======
+            Route::delete('categories/delete/{id}', [CategoryController::class, 'deleteCategory']);
+
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
             Route::post('products/add', [ProductController::class, 'addProduct']);
             Route::post('products/update', [ProductController::class, 'updateProduct']);
             Route::delete('products/delete/{id}', [ProductController::class, 'deleteProduct']);
@@ -130,10 +146,14 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('orders', [OrderController::class, 'getOrder']);
     Route::post('orders/add', [OrderController::class, 'addOrder'])->middleware('throttle:sensitive');
     Route::post('orders/direct', [OrderController::class, 'directOrder'])->middleware('throttle:sensitive');
+<<<<<<< HEAD
     Route::get('orders/{id}', [OrderController::class, 'getSingleOrder'])->whereNumber('id');
     Route::post('orders/{id}/cancel', [OrderController::class, 'cancelOrder'])->whereNumber('id');
 
     Route::post('logout', [AuthController::class, 'logout']);
+=======
+
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     Route::get('logout', [AuthController::class, 'logout']);
     Route::get('user', [AuthController::class, 'user']);
 });

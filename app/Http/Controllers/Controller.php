@@ -10,6 +10,7 @@ class Controller extends BaseController
 {
     use AuthorizesRequests, ValidatesRequests;
 
+<<<<<<< HEAD
     public function success($message = null, $data = [])
     {
         return response()->json([
@@ -34,5 +35,25 @@ class Controller extends BaseController
             'message' => $message,
             'data' => $data,
         ], $code);
+=======
+    public function success($message = null, $data = []) {
+        return response()->json([
+
+            'status'    => true,
+            'message'   => $message,
+            'data'      => $data
+
+        ]);
+    }
+
+    public function error($message = null, $data = []) {
+        return response()->json([
+
+            'status'    => false,
+            'message'   => $message,
+            'data'      => $data
+
+        ]);
+>>>>>>> 59b1074178c87793b3bf27f128e7f444c2fa1225
     }
 }
