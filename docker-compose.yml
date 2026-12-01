@@ -1,0 +1,37 @@
+services:
+  app:
+    build: { context: ., target: app }
+    env_file: .env
+    environment:
+      DB_HOST: db
+    volumes:
+      - uploads:/var/www/html/public/images
+      - appstorage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: { context: ., target: web }
+    ports:
+      - "8080:80"
+    volumes:
+      - uploads:/var/www/html/public/images:ro
+    depends_on:
+      - app
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-kidspare}
+      MYSQL_USER: ${DB_USERNAME:-kidspare}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+volumes:
+  dbdata:
+  uploads:
+  appstorage:
