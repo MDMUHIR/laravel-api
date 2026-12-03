@@ -6,7 +6,7 @@
 #   bash deploy.sh            # first install AND every later update
 #   bash deploy.sh --seed     # also (re)creates the admin from ADMIN_* in .env
 #
-# If the terminal's "php" is older than 8.3, run with the right binary, e.g.
+# The script picks /opt/cpanel/ea-php84 (or ea-php83) automatically; to force a binary:
 #   PHP=/opt/cpanel/ea-php83/root/usr/bin/php bash deploy.sh
 # ---------------------------------------------------------------------------
 set -euo pipefail
@@ -14,7 +14,13 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$APP_DIR"
 
-PHP="${PHP:-php}"
+# On cPanel the plain "php" in scripts can be php-cgi or a build without the extensions Laravel
+# needs, so prefer cPanel's command-line PHP 8.4 / 8.3 when it exists.
+if [[ -z "${PHP:-}" ]]; then
+  for candidate in /opt/cpanel/ea-php84/root/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php php; do
+    if command -v "$candidate" >/dev/null 2>&1; then PHP="$candidate"; break; fi
+  done
+fi
 SEED=0
 [[ "${1:-}" == "--seed" ]] && SEED=1
 
