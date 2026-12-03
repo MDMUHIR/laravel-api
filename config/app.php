@@ -59,6 +59,14 @@ return [
 
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
+    // First admin account, used by database/seeders/UserSeeder.php.
+    // Read through config (not env()) so it also works when config is cached.
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'Admin'),
+        'email' => env('ADMIN_EMAIL', 'admin@kidspare.shop'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
     'asset_url' => env('ASSET_URL'),
 
     /*

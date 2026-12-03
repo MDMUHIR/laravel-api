@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Kidspare API - root .htaccess for shared hosting
+#
+# Best setup: point the subdomain's document root at  /home/kidspare/kidspare-api/public
+# and this file is never used.
+#
+# If the subdomain's document root is the project folder itself
+# (/home/kidspare/kidspare-api), this file:
+#   1. blocks every private file/folder (.env, vendor, storage, config, ...)
+#   2. sends all requests into public/ where Laravel's real front controller lives
+# ---------------------------------------------------------------------------
+
+Options -Indexes
+
+# Never serve dot-files (.env, .git, .htaccess ...) or project/config files
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "\.(env|md|sh|yml|yaml|xml|lock|json|log|sql|zip|ps1|bak)$">
+    Require all denied
+</FilesMatch>
+<Files "artisan">
+    Require all denied
+</Files>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Keep the Bearer token (Authorization header) for the API
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Private application folders: 404
+    RewriteRule ^(app|bootstrap|config|database|deploy|resources|routes|storage|tests|vendor|node_modules)(/|$) - [R=404,L]
+
+    # Everything else is served from public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

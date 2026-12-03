@@ -14,12 +14,12 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL', 'admin@kidspare.shop');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('app.admin.email') ?: 'admin@kidspare.shop';
+        $password = config('app.admin.password');
 
         if (! $password) {
             if (app()->environment('production')) {
-                $this->command?->error('ADMIN_PASSWORD is not set; skipping admin creation.');
+                $this->command?->error('ADMIN_PASSWORD is not set in .env (or the config cache is stale: run php artisan config:clear); skipping admin creation.');
 
                 return;
             }
@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => $email],
             [
-                'name' => env('ADMIN_NAME', 'Admin'),
+                'name' => config('app.admin.name') ?: 'Admin',
                 'password' => $password,
                 'type' => 'admin',
                 'email_verified_at' => now(),
