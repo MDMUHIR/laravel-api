@@ -6,6 +6,7 @@ use App\Models\Blog;
 use App\Models\BlogCategory;
 use App\Models\BlogImage;
 use App\Models\BlogTag;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -90,11 +91,11 @@ class BlogController extends Controller
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'images' => 'array',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+            'images.*' => ImageUpload::rules(false),
             'is_published' => 'boolean',
             'tags' => 'array',
             'tags.*' => 'exists:blog_tags,id',
-        ]);
+        ], ImageUpload::messages('images.*'));
 
         $blog = new Blog;
         $blog->user_id = $request->user()->id;
@@ -137,11 +138,11 @@ class BlogController extends Controller
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'images' => 'array',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+            'images.*' => ImageUpload::rules(false),
             'is_published' => 'boolean',
             'tags' => 'array',
             'tags.*' => 'exists:blog_tags,id',
-        ]);
+        ], ImageUpload::messages('images.*'));
 
         $blog = Blog::find($request->blog_id);
         if (! $blog) {

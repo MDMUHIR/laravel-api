@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Support\ImageUpload;
 use App\Support\CatalogCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -18,14 +19,14 @@ class CategoryController extends Controller
     {
         $this->validate($request, [
             'name' => 'required|string|max:255',
-            'description' => 'required|string',
-            'image' => 'required|image|max:5120',
-        ]);
+            'description' => 'nullable|string',
+            'image' => ImageUpload::rules(true),
+        ], ImageUpload::messages('image'));
 
         $category = new Category;
         $category->name = $request->name;
         $category->slug = $this->uniqueSlug($request->name);
-        $category->description = $request->description;
+        $category->description = $request->description ?? '';
         $category->image = $this->storeImage($request->file('image'));
         $category->save();
 
@@ -38,9 +39,9 @@ class CategoryController extends Controller
             'id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|max:5120',
+            'image' => ImageUpload::rules(false),
             'status' => 'nullable|boolean',
-        ]);
+        ], ImageUpload::messages('image'));
 
         $category = Category::find($request->id);
         $category->name = $request->name;

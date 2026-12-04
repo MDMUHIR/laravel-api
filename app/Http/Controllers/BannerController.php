@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Banner;
+use App\Support\ImageUpload;
 use App\Support\CatalogCache;
 use Illuminate\Http\Request;
 
@@ -42,11 +43,11 @@ class BannerController extends Controller
         $this->validate($request, [
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => ImageUpload::rules(true),
             'link' => 'nullable|url',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
-        ]);
+        ], ImageUpload::messages('image') + ['link.url' => 'The link must be a full URL starting with https://']);
 
         $banner = new Banner;
         $banner->title = $request->title;
@@ -72,11 +73,11 @@ class BannerController extends Controller
             'banner_id' => 'required|exists:banners,id',
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => ImageUpload::rules(false),
             'link' => 'nullable|url',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
-        ]);
+        ], ImageUpload::messages('image') + ['link.url' => 'The link must be a full URL starting with https://']);
 
         $banner = Banner::find($request->banner_id);
         if (! $banner) {

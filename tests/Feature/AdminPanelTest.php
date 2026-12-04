@@ -64,6 +64,32 @@ class AdminPanelTest extends TestCase
         }
     }
 
+    public function test_image_upload_rules_are_consistent_and_clear(): void
+    {
+        $webp = fn () => UploadedFile::fake()->createWithContent('pic.webp', base64_decode('UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA='));
+        $bigPng = fn () => UploadedFile::fake()->createWithContent('big.png', base64_decode(self::PNG).str_repeat("\0", 6 * 1024 * 1024));
+        $hugePng = fn () => UploadedFile::fake()->createWithContent('huge.png', base64_decode(self::PNG).str_repeat("\0", 11 * 1024 * 1024));
+        $json = ['Accept' => 'application/json'];
+
+        // category: no description needed, WEBP and a 6 MB PNG are accepted
+        $this->post('/api/admin/categories/add', ['name' => 'Webp cat', 'image' => $webp()], $json)->assertOk();
+        $this->post('/api/admin/categories/add', ['name' => 'Big cat', 'description' => 'x', 'image' => $bigPng()], $json)->assertOk();
+
+        // banners now accept WEBP and files over the old 2 MB limit
+        $this->post('/api/admin/banners/add', ['title' => 'W', 'image' => $webp()], $json)->assertOk();
+        $this->post('/api/admin/banners/add', ['title' => 'B', 'image' => $bigPng()], $json)->assertOk();
+
+        // over 10 MB / wrong type: 422 with a clear message
+        $this->post('/api/admin/categories/add', ['name' => 'Huge', 'image' => $hugePng()], $json)
+            ->assertStatus(422)->assertJsonPath('message', 'The image is too large. Maximum size is 10 MB.');
+        $this->post('/api/admin/banners/add', ['title' => 'T', 'image' => UploadedFile::fake()->create('notes.txt', 1, 'text/plain')], $json)
+            ->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'JPG, PNG, GIF, WEBP or AVIF'));
+
+        foreach (array_merge(Category::pluck('image')->all(), Banner::pluck('image')->all()) as $img) {
+            @unlink(public_path($img));
+        }
+    }
+
     public function test_coupon_crud_with_new_fields(): void
     {
         $id = $this->postJson('/api/admin/coupon/add', [
