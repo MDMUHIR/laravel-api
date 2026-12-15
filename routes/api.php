@@ -10,6 +10,7 @@ use App\Http\Controllers\DeliveryChargeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSearchController;
+use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\WishListController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +49,8 @@ Route::get('banners', [BannerController::class, 'getBanners'])->middleware('publ
 
 Route::get('delivery-charges', [DeliveryChargeController::class, 'getDeliveryCharges'])->middleware('public.cache:60,120');
 
+Route::get('settings/footer', [SiteSettingController::class, 'getFooter'])->middleware('public.cache:120,600');
+
 Route::get('blogs', [BlogController::class, 'getBlogs']);
 Route::get('blogs/{id}', [BlogController::class, 'getSingleBlog']);
 Route::get('blog-categories', [BlogController::class, 'getBlogCategories']);
@@ -60,6 +63,10 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('users/add', [AuthController::class, 'addUser']);
             Route::post('users/update', [AuthController::class, 'updateUser']);
             Route::delete('users/delete/{id}', [AuthController::class, 'deleteUser']);
+
+            Route::get('settings/footer', [SiteSettingController::class, 'getAdminFooter']);
+            Route::post('settings/footer', [SiteSettingController::class, 'updateFooter']);
+            Route::post('settings/footer/reset', [SiteSettingController::class, 'resetFooter']);
 
             Route::post('categories/add', [CategoryController::class, 'addCategory']);
             Route::post('categories/update', [CategoryController::class, 'updateCategory']);
