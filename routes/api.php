@@ -10,6 +10,7 @@ use App\Http\Controllers\DeliveryChargeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSearchController;
+use App\Http\Controllers\SharePreviewController;
 use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\WishListController;
 use Illuminate\Http\Request;
@@ -50,6 +51,9 @@ Route::get('banners', [BannerController::class, 'getBanners'])->middleware('publ
 Route::get('delivery-charges', [DeliveryChargeController::class, 'getDeliveryCharges'])->middleware('public.cache:60,120');
 
 Route::get('settings/footer', [SiteSettingController::class, 'getFooter'])->middleware('public.cache:120,600');
+
+// HTML with Open Graph tags (title, price, image) so shared product links show a preview card.
+Route::get('share/products/{identifier}', [SharePreviewController::class, 'product']);
 
 Route::get('blogs', [BlogController::class, 'getBlogs']);
 Route::get('blogs/{id}', [BlogController::class, 'getSingleBlog']);
