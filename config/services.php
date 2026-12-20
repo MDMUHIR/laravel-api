@@ -37,4 +37,11 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    // Google Analytics 4 Data API (admin dashboard). The service account must be a Viewer on the property.
+    'ga4' => [
+        'property_id' => env('GA4_PROPERTY_ID'),
+        'client_email' => env('GA4_CLIENT_EMAIL'),
+        'private_key' => env('GA4_PRIVATE_KEY'),
+    ],
+
 ];

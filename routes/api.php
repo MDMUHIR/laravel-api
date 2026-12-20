@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\BlogController;
@@ -63,6 +64,8 @@ Route::get('blog-tags', [BlogController::class, 'getBlogTags']);
 Route::group(['prefix' => 'admin'], function () {
     Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::group(['middleware' => 'admin'], function () {
+            Route::get('analytics', [AnalyticsController::class, 'dashboard'])->middleware('throttle:30,1');
+
             Route::get('users', [AuthController::class, 'getUsers']);
             Route::post('users/add', [AuthController::class, 'addUser']);
             Route::post('users/update', [AuthController::class, 'updateUser']);
