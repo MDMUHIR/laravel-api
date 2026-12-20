@@ -64,7 +64,8 @@ Route::get('blog-tags', [BlogController::class, 'getBlogTags']);
 Route::group(['prefix' => 'admin'], function () {
     Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::group(['middleware' => 'admin'], function () {
-            Route::get('analytics', [AnalyticsController::class, 'dashboard'])->middleware('throttle:30,1');
+            // The GA4 report is cached server-side for 5 minutes, so refreshes never reach Google's quota.
+            Route::get('analytics', [AnalyticsController::class, 'dashboard']);
 
             Route::get('users', [AuthController::class, 'getUsers']);
             Route::post('users/add', [AuthController::class, 'addUser']);
